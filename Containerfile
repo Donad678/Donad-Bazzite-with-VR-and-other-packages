@@ -3,6 +3,8 @@ ARG BASE_IMAGE=fakeImage
 ARG IS_KDE=false
 ARG BASE_DIGEST=unknown
 
+FROM ghcr.io/donad678/aerothemeplasma-rpms:latest AS atp-rpms
+
 # Build applications without polluting final image
 FROM ${BASE_IMAGE} AS builder
 
@@ -38,6 +40,7 @@ LABEL org.donad.base_digest="${BASE_DIGEST}"
 COPY install-scripts/ /tmp/install-scripts/
 COPY misc/ /tmp/misc/
 COPY *.sh /tmp/
+COPY --from=atp-rpms /rpms/ /tmp/atp-rpms/
 
 RUN mkdir -p /var/lib/alternatives
 
