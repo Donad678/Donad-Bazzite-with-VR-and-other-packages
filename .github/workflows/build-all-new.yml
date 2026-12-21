@@ -2,11 +2,16 @@
 name: Build Custom Image AIO
 on:
   workflow_dispatch:
+    inputs:
+      force_build:
+        description: "Build even if the base image is unchanged"
+        type: boolean
+        default: true
   pull_request:
     branches:
       - main
-  schedule:
-    - cron: '05 10 * * *'  # 10:05am UTC everyday
+  #schedule:
+  #  - cron: '05 10 * * *'  # 10:05am UTC everyday
   #push:
   #  branches:
    #   - main
@@ -80,22 +85,27 @@ jobs:
       - name: Check for base image update
         id: check_update
         shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          FORCE_BUILD: ${{ inputs.force_build }}
+          BASE_IMAGE: ${{ matrix.base }}
+          OWN_IMAGE: ${{ steps.registry_case.outputs.lowercase }}/${{ steps.image_case.outputs.lowercase }}
         run: |
           set -e
 
-          upstream_digest=$(skopeo inspect docker://${{ matrix.base }} | jq -r '.Digest')
+          upstream_digest=$(skopeo inspect "docker://${BASE_IMAGE}" | jq -r '.Digest')
           echo "upstream_digest=${upstream_digest}" >> "$GITHUB_OUTPUT"
 
-          last_digest=$(skopeo inspect docker://${{ steps.registry_case.outputs.lowercase }}/${{ steps.image_case.outputs.lowercase }}:latest 2>/dev/null \
+          last_digest=$(skopeo inspect "docker://${OWN_IMAGE}:latest" 2>/dev/null \
             | jq -r '.Labels["org.donad.base_digest"] // "none"' || echo "none")
 
           echo "Upstream digest: ${upstream_digest}"
           echo "Last built against: ${last_digest}"
 
-          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+          if [[ "${EVENT_NAME}" == "workflow_dispatch" && "${FORCE_BUILD}" == "true" ]]; then
             echo "should_build=true" >> "$GITHUB_OUTPUT"
-            echo "Manual trigger — building regardless of digest."
-          elif [[ "${{ github.event_name }}" == "pull_request" ]]; then
+            echo "Manual trigger with force_build — building regardless of digest."
+          elif [[ "${EVENT_NAME}" == "pull_request" ]]; then
             echo "should_build=true" >> "$GITHUB_OUTPUT"
             echo "Pull request — building for validation regardless of digest."
           elif [[ "${upstream_digest}" != "${last_digest}" ]]; then
