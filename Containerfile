@@ -78,6 +78,19 @@ RUN if [ "${IS_KDE}" == "true" ]; then \
         echo "Non-KDE image, skipping KDE additions."; \
     fi
 
+# First-boot account setup (Bazzite removes these wizards, so add them back).
+# Deck images are skipped: bazzite-autologin conflicts with plasma-setup, and
+# GNOME Deck uses SDDM, so gnome-initial-setup would never start there.
+# Deck ISOs keep the default "bazzite" user instead (see build_iso.yml).
+RUN if [ -f /usr/lib/systemd/system/bazzite-autologin.service ]; then \
+        echo "Deck image detected, skipping first-boot setup wizard."; \
+    elif [ "${IS_KDE}" == "true" ]; then \
+        dnf5 install -y plasma-setup && \
+        systemctl enable plasma-setup.service; \
+    else \
+        dnf5 install -y gnome-initial-setup; \
+    fi
+
 COPY --from=builder /tmp/staging/ /tmp/from-builder/
 RUN cp -rnv /tmp/from-builder/usr/* /usr/ && \
     rm -rf /tmp/from-builder
