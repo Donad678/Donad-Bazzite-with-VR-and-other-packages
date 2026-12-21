@@ -1,0 +1,41 @@
+#!/usr/bin/bash
+# Sets the start menu (Kickoff) icon to the Bazzite logo, once per user.
+#
+# plasma-setup applies KDE's Breeze or Breeze Dark theme (the user's dark mode
+# choice) to the account it creates. Breeze's panel uses KDE's generic start
+# menu icon, which shows up as a placeholder on this image. This keeps the
+# chosen theme and only replaces that default icon. A launcher icon the user
+# or another theme set on purpose is left alone.
+
+[ "$(id -u)" -ge 1000 ] || exit 0
+
+MARKER="${XDG_DATA_HOME:-$HOME/.local/share}/donad/kickoff-icon-set"
+[ -e "$MARKER" ] && exit 0
+
+ICON="bazzite-logo"
+
+read -r -d '' JS <<EOF
+panels().forEach(function (panel) {
+    panel.widgets("org.kde.plasma.kickoff").forEach(function (w) {
+        w.currentConfigGroup = ["General"];
+        var current = w.readConfig("icon", "");
+        if (current === "" || current === "start-here-kde" || current === "start-here-kde-symbolic" || current === "start-here" || current === "start-here-symbolic") {
+            w.writeConfig("icon", "${ICON}");
+            w.reloadConfig();
+        }
+    });
+});
+EOF
+
+# Plasma's shell may still be starting; wait for it (up to about a minute).
+for _ in $(seq 1 60); do
+    if gdbus call --session --dest org.kde.plasmashell --object-path /PlasmaShell \
+        --method org.kde.PlasmaShell.evaluateScript "$JS" >/dev/null 2>&1; then
+        mkdir -p "$(dirname "$MARKER")"
+        touch "$MARKER"
+        exit 0
+    fi
+    sleep 1
+done
+
+exit 0

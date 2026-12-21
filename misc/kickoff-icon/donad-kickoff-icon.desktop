@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Set Bazzite start menu icon
+Exec=/usr/libexec/donad-kickoff-icon
+OnlyShowIn=KDE;
+NoDisplay=true
+X-KDE-autostart-phase=2
