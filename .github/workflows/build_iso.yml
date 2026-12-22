@@ -170,6 +170,26 @@ jobs:
           name: ${{ matrix.image_name }}-${{ steps.generate-tag.outputs.tag }}
           path: ${{ steps.upload-directory.outputs.iso-upload-dir }}
           if-no-files-found: error
-          retention-days: 0
+          retention-days: 3
           compression-level: 0
           overwrite: true
+
+    - name: Upload ISO to Hetzner Storage Box
+        if: github.ref_name == 'main'
+        shell: bash
+        env:
+          SB_KEY: ${{ secrets.STORAGEBOX_SSH_KEY }}
+          SB_KNOWN_HOSTS: ${{ secrets.STORAGEBOX_KNOWN_HOSTS }}
+          SB_USER: ${{ secrets.STORAGEBOX_USER }}
+          ISO_DIR: ${{ steps.upload-directory.outputs.iso-upload-dir }}
+        run: |
+          set -euo pipefail
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SB_KEY" > ~/.ssh/storagebox
+          chmod 600 ~/.ssh/storagebox
+          printf '%s\n' "$SB_KNOWN_HOSTS" > ~/.ssh/storagebox_known_hosts
+
+          rsync -rt --chmod=F644 --stats --timeout=300 \
+            -e "ssh -p 23 -i $HOME/.ssh/storagebox -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/storagebox_known_hosts" \
+            "$ISO_DIR"/ \
+            "$SB_USER@$SB_USER.your-storagebox.de:public/"
