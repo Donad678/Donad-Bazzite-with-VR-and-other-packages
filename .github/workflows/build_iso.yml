@@ -189,7 +189,17 @@ jobs:
           chmod 600 ~/.ssh/storagebox
           printf '%s\n' "$SB_KNOWN_HOSTS" > ~/.ssh/storagebox_known_hosts
 
-          rsync -rt --chmod=F644 --stats --timeout=300 \
-            -e "ssh -p 23 -i $HOME/.ssh/storagebox -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/storagebox_known_hosts" \
+          rsync -rt --chmod=F644 --stats --info=progress2 --outbuf=N --timeout=300 \
+            -e "ssh -p 23 -i $HOME/.ssh/storagebox -o BatchMode=yes -o ConnectTimeout=30 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/storagebox_known_hosts" \
             "$ISO_DIR"/ \
-            "$SB_USER@$SB_USER.your-storagebox.de:public/"
+            "$SB_USER@$SB_USER.your-storagebox.de:public/" \
+          | {
+              next=0
+              while IFS= read -r -d $'\r' line; do
+                if (( SECONDS >= next )); then
+                  echo "$line"
+                  next=$(( SECONDS + 15 ))
+                fi
+              done
+              printf '%s\n' "$line"
+            }
