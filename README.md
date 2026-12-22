@@ -36,9 +36,9 @@ You can download the latest iso here, it gets built weekly based on the latest a
 
 | Image  | Gnome | KDE |
 | --- | --- | --- |
-| NVIDIA  | [Download](https://nightly.link/Donad678/Donad-Bazzite-with-VR-and-other-packages/workflows/build_iso/main/donad-bazzite-gnome-latest.zip)  | [Download](https://nightly.link/Donad678/Donad-Bazzite-with-VR-and-other-packages/workflows/build_iso/main/donad-bazzite-kde-latest.zip) |
-| AMD/Intel  | [Download](https://nightly.link/Donad678/Donad-Bazzite-with-VR-and-other-packages/workflows/build_iso/main/donad-bazzite-gnome-mesa-latest.zip)  | [Download](https://nightly.link/Donad678/Donad-Bazzite-with-VR-and-other-packages/workflows/build_iso/main/donad-bazzite-kde-mesa-latest.zip) |
-| Steam Deck  | [Download](https://nightly.link/Donad678/Donad-Bazzite-with-VR-and-other-packages/workflows/build_iso/main/donad-bazzite-gnome-deck-latest.zip)  | [Download](https://nightly.link/Donad678/Donad-Bazzite-with-VR-and-other-packages/workflows/build_iso/main/donad-bazzite-kde-deck-latest.zip) |
+| NVIDIA  | [Download](https://u710729-sub4:asdfasgassdfgrsda-gassgasgfsdaagaS12@u710729-sub4.your-storagebox.de/donad-bazzite-gnome-latest-amd64.iso)  | [Download](https://u710729-sub4:asdfasgassdfgrsda-gassgasgfsdaagaS12@u710729-sub4.your-storagebox.de/donad-bazzite-kde-latest-amd64.iso) |
+| AMD/Intel  | [Download](https://u710729-sub4:asdfasgassdfgrsda-gassgasgfsdaagaS12@u710729-sub4.your-storagebox.de/donad-bazzite-gnome-mesa-latest-amd64.iso)  | [Download](https://u710729-sub4:asdfasgassdfgrsda-gassgasgfsdaagaS12@u710729-sub4.your-storagebox.de/donad-bazzite-kde-mesa-latest-amd64.iso) |
+| Steam Deck  | [Download](https://u710729-sub4:asdfasgassdfgrsda-gassgasgfsdaagaS12@u710729-sub4.your-storagebox.de/donad-bazzite-gnome-deck-latest-amd64.iso)  | [Download](https://u710729-sub4:asdfasgassdfgrsda-gassgasgfsdaagaS12@u710729-sub4.your-storagebox.de/donad-bazzite-kde-deck-latest-amd64.iso) |
 
 # Credits
 
