@@ -174,7 +174,7 @@ jobs:
           compression-level: 0
           overwrite: true
 
-    - name: Upload ISO to Hetzner Storage Box
+      - name: Upload ISO to Hetzner Storage Box
         if: github.ref_name == 'main'
         shell: bash
         env:
